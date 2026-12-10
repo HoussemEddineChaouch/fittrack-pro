@@ -1,5 +1,9 @@
 # FitTrack Pro — Personal Fitness Dashboard
 
+<p align="center">
+   <img src="frontend/src/assets/FiTrackLogo.png" alt="FitTrack Pro Logo" width="300" />
+</p>
+
 <div align="center">
 
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.136-009688?style=for-the-badge&logo=fastapi)
@@ -111,38 +115,78 @@ Built as part of the **DevNet & Automation** curriculum, this project demonstrat
 
 ---
 
+
 ## Architecture
 
-```
-┌──────────────────────────────────────────────────────────────┐
-│                    GitHub Actions CI/CD                      │
-│  ┌──────────────┐  ┌────────────────┐  ┌─────────────────┐   │
-│  │Backend Tests │─►│ Build Frontend │─►│  Docker Build   │   │
-│  │   (pytest)   │  │  (Vite build)  │  │ (health check)  │   │
-│  └──────────────┘  └────────────────┘  └─────────────────┘   │
-└──────────────────────────────────────────────────────────────┘
-                              │
-                       bash deploy.sh
-                              │
-           ┌──────────────────┴────────────────────┐
-           │          docker-compose up            │
-           │                                       │
-  ┌────────▼────────┐                   ┌──────────▼────────┐
-  │   Frontend      │                   │    Backend        │
-  │  nginx:alpine   │                   │  Python 3.11      │
-  │  React + Vite   │──── /api ────────►│  FastAPI          │
-  │  Tailwind CSS   │                   │  SQLAlchemy       │
-  │  Port: 3000     │                   │  Port: 8000       │
-  └─────────────────┘                   └─────────┬─────────┘
-                                                   │
-                               ┌───────────────────┴──────────────────┐
-                               │                                      │
-                     ┌─────────▼────────┐             ┌───────────────▼──────┐
-                     │   SQLite DB      │             │   WorkoutX API       │
-                     │  fittrack.db     │             │ api.workoutxapp.com  │
-                     │  Users / Plans   │             │ 1,300+ exercises     │
-                     │  Progress / Favs │             │ GIF animations       │
-                     └──────────────────┘             └──────────────────────┘
+```mermaid
+flowchart TB
+    subgraph CICD["GitHub Actions — CI/CD Pipeline"]
+        direction LR
+        TEST["Backend Tests<br/>pytest"]
+        BUILD["Build Frontend<br/>Vite"]
+        DOCKER["Docker Build<br/>Health Checks"]
+
+        TEST --> BUILD --> DOCKER
+    end
+
+    DEPLOY["bash deploy.sh"]
+    COMPOSE["Docker Compose"]
+
+    CICD --> DEPLOY
+    DEPLOY --> COMPOSE
+
+    subgraph APP["Application Infrastructure"]
+        direction TB
+
+        subgraph SERVICES["Application Services"]
+            direction LR
+
+            subgraph FRONT["Frontend"]
+                NGINX["Nginx Alpine"]
+                REACT["React + Vite"]
+                TAILWIND["Tailwind CSS"]
+                PORT1["Port 3000"]
+
+                NGINX --- REACT
+                REACT --- TAILWIND
+                TAILWIND --- PORT1
+            end
+
+            subgraph BACK["Backend"]
+                PYTHON["Python 3.11"]
+                FASTAPI["FastAPI"]
+                SQLA["SQLAlchemy"]
+                PORT2["Port 8000"]
+
+                PYTHON --- FASTAPI
+                FASTAPI --- SQLA
+                FASTAPI --- PORT2
+            end
+        end
+
+        REACT -->|"/api"| FASTAPI
+
+        subgraph DATA["Data & External Services"]
+            direction LR
+            DB[("SQLite Database<br/>fittrack.db<br/>Users • Plans • Progress • Favorites")]
+            API["WorkoutX API<br/>1,300+ Exercises<br/>GIF Animations"]
+        end
+
+        FASTAPI --> DB
+        FASTAPI --> API
+    end
+
+    COMPOSE --> APP
+
+    classDef ci fill:#172554,stroke:#3B82F6,color:#fff
+    classDef frontend fill:#064E3B,stroke:#10B981,color:#fff
+    classDef backend fill:#312E81,stroke:#818CF8,color:#fff
+    classDef data fill:#78350F,stroke:#F59E0B,color:#fff
+
+    class TEST,BUILD,DOCKER,DEPLOY,COMPOSE ci
+    class NGINX,REACT,TAILWIND,PORT1 frontend
+    class PYTHON,FASTAPI,SQLA,PORT2 backend
+    class DB,API data
 ```
 
 ---
