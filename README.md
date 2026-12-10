@@ -1,4 +1,4 @@
-# FitTrack Pro — Personal Fitness Dashboard
+# FitTrack Pro - Personal Fitness Dashboard
 
 <p align="center">
    <img src="frontend/src/assets/FiTrackLogo.png" alt="FitTrack Pro Logo" width="300" />
